@@ -8,12 +8,18 @@
 <title>Orbit — Astromelya</title>
 <link rel="manifest" href="/orbit/manifest.webmanifest">
 <link rel="icon" href="/orbit/icon.svg">
+<script>
+try {
+  const theme = localStorage.getItem("astromelya.orbit.theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+} catch {}
+</script>
 <link rel="stylesheet" href="/orbit/orbit.css">
 <script type="module" src="/orbit/orbit.js"></script>
 </head>
 <body>
 <div class="shell">
-  <aside class="sidebar">
+  <header class="orbit-header">
     <a class="brand" href="/orbit"><img src="/orbit/icon.svg" alt="" width="42" height="42"><span>Orbit<small>ASTROMELYA</small></span></a>
     <nav aria-label="Painel">
       <button data-view="today"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/></svg> Hoje</button>
@@ -21,8 +27,11 @@
       <button data-view="goals"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="6"/><path d="M10 2v5m0 6v5M2 10h5m6 0h5"/></svg> Metas</button>
       <button data-view="progress"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 15h12M6 12V9m4 3V6m4 6V4"/></svg> Progresso</button>
     </nav>
-    <a class="portfolio" href="/projects/orbit">Sobre o projeto</a>
-  </aside>
+    <div class="header-tools">
+      <a class="portfolio" href="/projects/orbit">Sobre o projeto</a>
+      <button id="theme-toggle" type="button" aria-label="Modo escuro" aria-pressed="false"><span aria-hidden="true">◐</span></button>
+    </div>
+  </header>
   <main>
     <header class="top"><div><p class="eyebrow" id="date"></p><h1 id="heading" tabindex="-1">Hoje</h1></div><button class="primary" data-action="task">+ Nova tarefa</button></header>
     <div id="content"></div>
