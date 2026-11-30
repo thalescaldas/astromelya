@@ -41,8 +41,22 @@ export type ProjectModule =
   | { type: "audio"; title: string; src: string }
   | { type: "external"; title?: string; href: string; label: string };
 
-/** Obras reais. Vazio até a curadoria confirmar as primeiras obras. */
-export const PROJECTS: readonly Project[] = [];
+/** Obras reais em ordem de curadoria. */
+export const PROJECTS: readonly Project[] = [
+  {
+    slug: "orbit",
+    title: "Orbit",
+    category: ["Digital Experiences", "Design"],
+    year: 2026,
+    order: 1,
+    status: "published",
+    cover: { src: "/orbit/cover.svg", width: 1600, height: 900, alt: "Símbolo orbital do Orbit em lilás" },
+    media: { type: "image", src: "/orbit/cover.svg", width: 1600, height: 900, alt: "Símbolo orbital do Orbit em lilás" },
+    concept: "Um painel pessoal para organizar tarefas, concluir metas e acompanhar seu progresso.",
+    description: ["Monte suas próprias áreas e escolha a missão principal do dia. Tarefas concluídas dão XP e alimentam suas metas semanais. O Orbit funciona sem conta e armazena os dados no navegador."],
+    modules: [{ type: "external", href: "/orbit", label: "Abrir Orbit" }],
+  },
+];
 
 /** Registros de teste — somente em desenvolvimento (recursos já existentes no repositório). */
 const DEV_PROJECTS: readonly Project[] = [
