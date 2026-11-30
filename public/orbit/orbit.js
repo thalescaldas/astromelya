@@ -168,8 +168,10 @@ function todayView(today) {
   const mission = state.mission?.day === today && visible.find((task) => task.id === state.mission.task);
   const pending = visible.some((task) => !completion(task, today));
   const renderedTasks = visible.map((task) => taskRow(task, today)).join("");
-  return `<div class="dashboard"><div class="stack">
-    <section class="panel mission">
+  return `<div class="today-layout">
+    <div class="agenda">${panel("Tarefas de hoje", renderedTasks || '<div class="empty"><p class="muted">Sua lista está livre. Adicione uma tarefa para começar.</p></div>',
+      `<small>${done} / ${visible.length} concluídas</small>`)}</div>
+    <aside class="day-progress" aria-label="Missão e progresso">    <section class="panel mission">
       <div class="orbit-art" aria-hidden="true">
         <div class="orbit-track orbit-track-outer"><i></i></div>
         <div class="orbit-track orbit-track-inner"><i></i></div>
@@ -181,9 +183,7 @@ function todayView(today) {
       ${pending || mission ? action(mission ? "Trocar missão" : "Escolher tarefa", "mission")
         : action(state.tasks.length ? "Criar tarefa" : "Criar primeira tarefa", "task", "", "primary")}
     </section>
-    ${panel("Tarefas de hoje", renderedTasks || '<div class="empty"><p class="muted">Sua lista está livre. Adicione uma tarefa para começar.</p></div>',
-      `<small>${done} / ${visible.length} concluídas</small>`)}
-    </div><div class="stack">${xpPanel()}${goalsPanel(today, true)}</div></div>`;
+${xpPanel()}${goalsPanel(today, true)}</aside></div>`;
 }
 
 function areasView(today) {
@@ -446,6 +446,32 @@ setInterval(() => {
   if (dayKey() !== displayedDay) render();
 }, 15_000);
 
+const themeKey = "astromelya.orbit.theme";
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+const themeToggle = $("#theme-toggle");
+
+function reflectTheme() {
+  const selected = document.documentElement.dataset.theme;
+  const dark = selected ? selected === "dark" : systemTheme.matches;
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.title = dark ? "Ativar modo claro" : "Ativar modo escuro";
+  const color = dark ? "#0e1818" : "#eef4f2";
+  $('meta[name="theme-color"]').setAttribute("content", color);
+}
+themeToggle.addEventListener("click", () => {
+  const theme = themeToggle.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem(themeKey, theme); } catch {}
+  reflectTheme();
+});
+systemTheme.addEventListener("change", reflectTheme);
+window.addEventListener("storage", (event) => {
+  if (event.key !== themeKey) return;
+  if (event.newValue === "light" || event.newValue === "dark") document.documentElement.dataset.theme = event.newValue;
+  else delete document.documentElement.dataset.theme;
+  reflectTheme();
+});
+reflectTheme();
 render();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/orbit/sw.js", { scope: "/orbit" }).catch((error) => {
