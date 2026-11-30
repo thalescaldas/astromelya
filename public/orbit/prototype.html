@@ -11,11 +11,13 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{border-bottom:1px solid var(--line)}.bar,main{max-width:1320px;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}.bar,.line,.actions,.scales{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.between,.bar{justify-content:space-between}.brand{font-size:1.35rem;font-weight:800;letter-spacing:-.06em}.mono,small{font: .78rem "IBM Plex Mono",monospace;color:var(--muted)}.brand small{margin-left:.6rem}.actions{margin-top:.7rem}main{padding-top:2.4rem;padding-bottom:3rem}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.5rem,7vw,5.8rem);line-height:1;letter-spacing:-.085em}h2{font-size:1.3rem}h3{font-size:1rem}p{line-height:1.5}button,input,select{font:inherit;color:inherit}button,input,select{background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;min-height:40px}button{cursor:pointer}button:hover,[aria-pressed=true]{background:var(--fill)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:var(--accent);color:var(--paper);font-weight:800}.primary:hover{background:var(--accent);filter:brightness(.93)}.quiet{background:transparent}.scales{margin:1.4rem 0 1rem}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--line);margin-bottom:1.4rem}.day{min-height:188px;padding:.45rem;border-right:1px solid var(--line)}.day:last-child{border:0}.day>button{width:100%;text-align:left}.day>button[aria-current=date]{background:var(--fill)}.entry,.card{background:var(--paper);border:1px solid var(--line);border-radius:.65rem;padding:.8rem;overflow-wrap:anywhere}.entry{margin:.4rem 0;font-size:.86rem}.deadline{border-left:3px solid var(--accent)}.selected-agenda,.day-view,.review{display:grid;gap:.75rem}.inbox{border-top:2px solid var(--accent);margin-top:1.5rem;padding-top:1rem}.details{margin:.35rem 0}.done h3{text-decoration:line-through}.muted{color:var(--muted)}dialog{max-width:min(94vw,520px);width:100%;max-height:90dvh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:1.2rem}dialog::backdrop{background:#102b25aa}.options{display:grid;gap:.55rem;margin:1rem 0}.options button{text-align:left}.options small{display:block;margin-top:.25rem}.impact{background:var(--fill);padding:.7rem;border-radius:.5rem}label{display:grid;gap:.3rem;margin:.65rem 0}#flash{margin:1rem 0}#flash:empty{display:none}.selected-agenda{display:none}
 @media(max-width:760px){.day{min-height:auto;padding:.15rem}.day>button{padding:.35rem .1rem;text-align:center;font-size:.78rem}.week .entry{display:none}.selected-agenda{display:grid}main{padding-top:1.3rem}.brand small{display:none}}
 @media(prefers-reduced-motion:no-preference){#screen{animation:enter .23s ease-out}@keyframes enter{from{opacity:0;transform:translateY(5px)}}}
+.month-grid,.year-grid{display:grid;gap:.45rem;margin-top:1rem}.month-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.year-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.weekday{text-align:center}.date-cell{min-height:68px;padding:.35rem;display:grid;align-content:start;justify-items:start;gap:.15rem}.date-cell[aria-current=date]{border-color:var(--accent)}.due-count{color:var(--accent);font-weight:700}.year-month{display:grid;align-content:start;gap:.45rem}.year-month button{text-transform:capitalize;text-align:left}.year-due{font-size:.84rem}.mono:first-letter{text-transform:uppercase}
+@media(max-width:620px){.year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.month-grid{gap:.2rem}.date-cell{min-height:60px;padding:.25rem .12rem;font-size:.82rem}.date-cell small{font-size:.58rem}}
 </style>
 <header><div class="bar"><span class="brand">Orbit <small>ASTROMELYA · PROTÓTIPO</small></span><div class="line"><button data-do="theme" aria-label="Modo escuro" aria-pressed="false">◐</button><button data-do="reset">Reiniciar exemplo</button></div></div></header>
 <main>
 <div class="line between"><div><p id="period" class="mono"></p><h1 id="title"></h1></div><button class="primary" data-do="new">+ Nova tarefa</button></div>
-<nav class="scales" aria-label="Visualizações"><button data-do="today">Hoje</button><button data-do="week">Semana</button><button data-do="review">Revisão de domingo</button></nav>
+<nav class="scales" aria-label="Visualizações"><button data-do="today">Hoje</button><button data-do="week">Semana</button><button data-do="month">Mês</button><button data-do="year">Ano</button><button data-do="review">Revisão de domingo</button></nav>
 <div id="flash" class="line" role="status"></div>
 <div id="content"></div>
 </main>
@@ -24,10 +26,16 @@
 const $=s=>document.querySelector(s);
 const days=["2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06"];
 const today=days[2];
-const nextDays=["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13"];
+const localDate=d=>new Date(d+"T12:00:00");
+const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map((n,i)=>String(n).padStart(i?2:4,"0")).join("-");
+function shift(d,amount){const date=localDate(d);date.setDate(date.getDate()+amount);return dateKey(date)}
+function weekOf(d){const monday=shift(d,-((localDate(d).getDay()+6)%7));return weekdays.map((_,i)=>shift(monday,i))}
+
+const monthName=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"});
 const dates=new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"short"});
 const fmt=d=>dates.format(new Date(d+"T12:00:00"));
 const weekdays=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const nextDays=weekOf("2026-12-07");
 const initial=[
  {id:"ref",name:"Separar referências",day:days[0],done:true},
  {id:"outline",name:"Montar estrutura",day:days[1],done:true},
@@ -37,11 +45,13 @@ const initial=[
  {id:"payment",name:"Conferir pagamentos",day:days[3]},
  {id:"quote",name:"Pedir orçamento",day:""},
  {id:"appointment",name:"Agendar consulta",day:""},
+ {id:"project",name:"Revisar proposta do projeto",day:"2026-12-14",due:"2026-12-18",minutes:45},
+ {id:"enroll",name:"Renovar matrícula",day:"2027-01-12",due:"2027-01-15"},
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const btn=(label,command,key="",classes="")=>'<button type="button" class="'+classes+'" data-do="'+command+'" data-key="'+esc(key)+'">'+esc(label)+'</button>';
-let tasks,view,selected,next,undo,notice,sequence,activeTask,destination;
-function reset(){tasks=initial.map(t=>({...t}));view="day";selected=today;next=false;undo=null;notice="";sequence=0}
+let tasks,view,selected,undo,notice,sequence,activeTask,destination;
+function reset(){tasks=initial.map(t=>({...t}));view="day";selected=today;undo=null;notice="";sequence=0}
 reset();
 const planned=d=>tasks.filter(t=>t.day===d&&!t.closed).sort((a,b)=>(a.time||"~").localeCompare(b.time||"~"));
 const deadlines=d=>tasks.filter(t=>t.due===d&&t.day!==d&&!t.done&&!t.closed);
@@ -49,18 +59,46 @@ const details=t=>[t.time,t.minutes?t.minutes+" min":"",t.due?"Vence "+fmt(t.due)
 function taskCard(t){const done=t.done?" done":"";return '<article class="card'+done+'"><h3>'+esc(t.name)+'</h3><p class="mono details">'+esc(details(t))+'</p><div class="actions">'+btn(t.done?"Desfazer conclusão":"Concluir","complete",t.id)+(t.done?"":btn("Replanejar","move",t.id))+'</div></article>'}
 function inbox(){return '<section class="inbox"><h2>Sem data</h2><div class="actions">'+(planned("").filter(t=>!t.done).map(t=>btn(t.name,"move",t.id)).join("")||'<p class="muted">Nenhuma tarefa sem data.</p>')+'</div></section>'}
 function agenda(day){return (planned(day).map(taskCard).join("")||'<p class="muted">Nenhuma tarefa planejada.</p>')+deadlines(day).map(t=>'<article class="card deadline"><small>Prazo</small><h3>'+esc(t.name)+'</h3>'+btn("Ver planejamento","move",t.id)+'</article>').join("")}
-function week(){const range=next?nextDays:days;return '<div class="line between">'+btn("Semana anterior","previous") + btn("Próxima semana","next")+'</div><div class="week">'+range.map((d,i)=>'<section class="day"><button type="button" data-do="day" data-key="'+d+'" aria-pressed="'+(d===selected)+'" '+(d===today?'aria-current="date"':'')+'>'+weekdays[i]+' '+Number(d.slice(-2))+'</button>'+[...planned(d),...deadlines(d)].map(t=>'<div class="entry '+(t.day!==d?"deadline":"")+'"><small>'+(t.day!==d?"Prazo":t.done?"Concluída":esc(details(t)))+'</small><div>'+esc(t.name)+'</div></div>').join("")+'</section>').join("")+'</div><section class="day-view"><h2>'+fmt(selected)+'</h2>'+agenda(selected)+'</section>'+inbox()}
+function week(){const range=weekOf(selected);return '<div class="line between">'+btn("Semana anterior","previous") + btn("Próxima semana","next")+'</div><div class="week">'+range.map((d,i)=>'<section class="day"><button type="button" data-do="day" data-key="'+d+'" aria-pressed="'+(d===selected)+'" '+(d===today?'aria-current="date"':'')+'>'+weekdays[i]+' '+Number(d.slice(-2))+'</button>'+[...planned(d),...deadlines(d)].map(t=>'<div class="entry '+(t.day!==d?"deadline":"")+'"><small>'+(t.day!==d?"Prazo":t.done?"Concluída":esc(details(t)))+'</small><div>'+esc(t.name)+'</div></div>').join("")+'</section>').join("")+'</div><section class="day-view"><h2>'+fmt(selected)+'</h2>'+agenda(selected)+'</section>'+inbox()}
+function month(){
+ const first=selected.slice(0,7)+"-01", offset=(localDate(first).getDay()+6)%7;
+ const cells=Array.from({length:offset},()=>'<span aria-hidden="true"></span>');
+ for(let d=first;d.slice(0,7)===first.slice(0,7);d=shift(d,1)){
+  const plannedCount=planned(d).length, due=tasks.filter(t=>t.due===d&&!t.done&&!t.closed);
+  cells.push('<button class="date-cell" type="button" data-do="day" data-key="'+d+'" aria-pressed="'+(d===selected)+'" '+(d===today?'aria-current="date"':'')+' aria-label="'+fmt(d)+' · '+plannedCount+' tarefas planejadas · '+due.length+' prazos"><strong>'+Number(d.slice(-2))+'</strong><small>'+(plannedCount?plannedCount+' plan.':'')+'</small><small class="due-count">'+(due.length?due.length+' prazo'+(due.length===1?'':'s'):'')+'</small></button>');
+ }
+ return '<div class="line between">'+btn("Mês anterior","period","-1")+btn("Próximo mês","period","1")+'</div><div class="month-grid">'+weekdays.map(d=>'<small class="weekday">'+d+'</small>').join("")+cells.join("")+'</div>'+inbox();
+}
+function year(){
+ const prefix=selected.slice(0,4);
+ const cards=Array.from({length:12},(_,i)=>{
+  const key=prefix+"-"+String(i+1).padStart(2,"0");
+  const due=tasks.filter(t=>t.due?.startsWith(key)&&!t.closed&&!t.done).sort((a,b)=>a.due.localeCompare(b.due));
+  const count=tasks.filter(t=>t.day?.startsWith(key)&&!t.closed).length;
+  return '<section class="card year-month">'+btn(monthName.format(localDate(key+"-01")),"open-month",key)+'<p class="mono">'+count+' planejadas · '+due.length+' prazos</p>'+due.slice(0,2).map(t=>'<p class="year-due">'+esc(fmt(t.due)+" · "+t.name)+'</p>').join("")+'</section>';
+ });
+ return '<div class="line between">'+btn("Ano anterior","period","-1")+btn("Próximo ano","period","1")+'</div><div class="year-grid">'+cards.join("")+'</div>'+inbox();
+}
+function movePeriod(delta){
+ const date=localDate(selected), day=date.getDate();
+ date.setDate(1);
+ date.setMonth(date.getMonth()+delta*(view==="year"?12:1));
+ if(date.getFullYear()<1||date.getFullYear()>9999)return;
+ const last=new Date(date);last.setMonth(last.getMonth()+1,0);
+ date.setDate(Math.min(day,last.getDate()));
+ selected=dateKey(date);
+}
 function review(){const done=tasks.filter(t=>t.done&&days.includes(t.day));const pending=tasks.filter(t=>!t.done&&!t.closed&&days.includes(t.day));return '<div class="review"><h2>O que aconteceu</h2><p>'+done.length+' concluídas · '+tasks.reduce((total,t)=>total+(t.moves||0),0)+' mudanças de data</p><h2>O que ficou pendente</h2>'+(pending.map(t=>'<article class="card"><h3>'+esc(t.name)+'</h3><p class="mono">'+esc(fmt(t.day)+(t.due?" · Vence "+fmt(t.due):""))+'</p><div class="actions">'+btn("Escolher um dia","move",t.id)+btn("Deixar sem data","undated",t.id)+btn("Retirar do plano","close-task",t.id)+'</div></article>').join("")||'<p class="muted">Nenhuma pendência nesta semana.</p>')+'<div class="actions">'+btn("Planejar a próxima semana","next","","primary")+'</div></div>'}
 function render(){
- $("#title").textContent={week:"Semana",day:selected===today?"Hoje":"Dia",review:"Revisão de domingo"}[view];
- $("#period").textContent=view==="day"?fmt(selected):view==="review"?"6 DE DEZEMBRO":next?"7 – 13 DEZEMBRO":"30 NOVEMBRO – 6 DEZEMBRO";
- $("#content").innerHTML='<div id="screen">'+(view==="week"?week():view==="day"?'<div class="day-view"><h2>Planejado e prazos</h2>'+agenda(selected)+'</div>':review())+'</div>';
+ $("#title").textContent={week:"Semana",month:"Mês",year:"Ano",day:selected===today?"Hoje":"Dia",review:"Revisão de domingo"}[view];
+ $("#period").textContent=view==="day"?fmt(selected):view==="review"?"6 DE DEZEMBRO":view==="month"?monthName.format(localDate(selected)):view==="year"?selected.slice(0,4):fmt(weekOf(selected)[0])+" – "+fmt(weekOf(selected)[6]);
+ $("#content").innerHTML='<div id="screen">'+(view==="week"?week():view==="month"?month():view==="year"?year():view==="day"?'<div class="day-view"><h2>Planejado e prazos</h2>'+agenda(selected)+'</div>':review())+'</div>';
  $("#flash").innerHTML=esc(notice)+(undo?btn("Desfazer","undo"):"");
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.do===(view==="day"?"today":view))));
 }
 function move(task,day){const previous={day:task.day,moves:task.moves,closed:task.closed};undo=()=>Object.assign(task,previous);task.moves=(task.moves||0)+Number(task.day!==day);task.day=day;notice=day?"Movida para "+fmt(day)+(task.due?" · prazo em "+fmt(task.due):""):"Tarefa movida para Sem data."}
 function replan(){
- const t=activeTask, range=view==="review"||next?nextDays:days;
+ const t=activeTask, range=view==="review"?nextDays:weekOf(selected);
  const choices=[...range.filter(d=>d!==t.day),""];
  const others=destination?planned(destination).filter(x=>x!==t&&!x.done):[];
  const all=[...others,t];
@@ -85,10 +123,12 @@ document.addEventListener("click",event=>{
  if(command==="undo"){undo?.();undo=null;notice="Alteração desfeita."}
  if(command==="reset")reset();
  if(command==="review")view="review";
- if(command==="week")view="week";
- if(command==="today"){selected=today;next=false;view="day"}
- if(command==="day"){selected=key;if(matchMedia("(min-width:761px)").matches)view="day"}
- if(command==="previous"||command==="next"){next=command==="next";selected=next?nextDays[0]:today;view="week"}
+ if(command==="week"||command==="month"||command==="year")view=command;
+ if(command==="period")movePeriod(Number(key));
+ if(command==="open-month"){if(!selected.startsWith(key))selected=key+"-01";view="month"}
+ if(command==="today"){selected=today;view="day"}
+ if(command==="day"){selected=key;if(view==="month"||matchMedia("(min-width:761px)").matches)view="day"}
+ if(command==="previous"||command==="next"){selected=view==="review"?nextDays[0]:shift(selected,command==="next"?7:-7);view="week"}
  render();
 });
 document.addEventListener("submit",event=>{if(event.target.id!=="capture")return;event.preventDefault();const f=new FormData(event.target),name=f.get("name").trim();if(!name)return;tasks.push({id:"task-"+(++sequence),name,day:f.get("day"),due:f.get("due")});$("#dialog").close();notice="Tarefa criada.";render()});
