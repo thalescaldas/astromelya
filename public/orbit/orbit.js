@@ -1,6 +1,6 @@
 const storageKey = "astromelya.orbit.v1";
 const empty = () => ({ version: 1, tasks: [], areas: [], goals: [], history: [], mission: null });
-const labels = { today: "Hoje", areas: "Áreas", goals: "Metas", progress: "Progresso" };
+const labels = { today: "Hoje", areas: "Tarefas", goals: "Metas", progress: "Progresso" };
 const priorities = ["Baixa", "Normal", "Alta"];
 const repeats = { none: "Não repetir", daily: "Diariamente", weekly: "Semanalmente" };
 const suggested = ["Casa", "Estudos", "Saúde", "Projetos"];
@@ -55,6 +55,9 @@ function readState() {
 let state = empty();
 let view = "today";
 let areaFilter = "all";
+let selectedDay = dayKey();
+let calendarMonth = selectedDay.slice(0, 7);
+const monthLabel = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
 let editing;
 let noticeTimeout;
 let displayedDay;
@@ -136,9 +139,10 @@ function xpPanel() {
   </section>`;
 }
 
-function taskRow(task, today) {
-  const entry = completion(task, today);
-  const canComplete = Boolean(entry) || occursToday(task, today);
+function taskRow(task, today, allowToggle = true) {
+  const record = completion(task, today);
+  const entry = allowToggle || record?.day <= today ? record : undefined;
+  const canComplete = allowToggle && (Boolean(entry) || occursToday(task, today));
   const due = task.due ? " · " + (task.repeat === "none" ? displayDay(task.due) : repeats[task.repeat]) : "";
   return `<article class="row ${entry ? "done" : ""}">
     ${canComplete ? action(entry ? "✓" : "○", "toggle", task.id, "check",
@@ -186,6 +190,56 @@ function todayView(today) {
 ${xpPanel()}${goalsPanel(today, true)}</aside></div>`;
 }
 
+function scheduledOn(task, day) {
+  return task.repeat === "none" ? task.due === day : occursToday(task, day);
+}
+
+function calendarPanel(tasks, today) {
+  const first = calendarMonth + "-01";
+  const offset = (dateFrom(first).getDay() + 6) % 7;
+  const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+  const cells = [];
+  for (let index = 0; index < offset; index++) cells.push('<span aria-hidden="true"></span>');
+  for (let day = first; day.startsWith(calendarMonth); day = shiftDay(day, 1)) {
+    const count = tasks.filter((task) => scheduledOn(task, day)).length;
+    cells.push(`<button class="calendar-day" data-action="calendar-day" data-key="${day}"
+      aria-label="${displayDay(day)} · ${count} ${count === 1 ? "tarefa" : "tarefas"}"
+      aria-pressed="${day === selectedDay}"${day === today ? ' aria-current="date"' : ""}>
+      <span>${Number(day.slice(-2))}</span>${count ? `<small>${count}</small>` : ""}</button>`);
+  }
+  const daily = tasks.filter((task) => scheduledOn(task, selectedDay)).sort(sortTasks(selectedDay));
+  return `<section class="panel calendar">
+    <div class="section-head"><h2>Calendário</h2>${action("Hoje", "calendar-today")}</div>
+    <div class="section-head calendar-month">
+      ${action("‹", "calendar-month", "-1", "", "Mês anterior")}
+      <h3 aria-live="polite">${monthLabel.format(dateFrom(first))}</h3>
+      ${action("›", "calendar-month", "1", "", "Próximo mês")}
+    </div>
+    <div class="calendar-grid">${weekdays.map((day) => `<span class="calendar-weekday">${day}</span>`).join("")}${cells.join("")}</div>
+    <div class="calendar-agenda">
+      <div class="section-head"><h3>${titleDate.format(dateFrom(selectedDay))}</h3>${action("+ Agendar", "schedule")}</div>
+      ${daily.map((task) => taskRow(task, selectedDay, selectedDay === today)).join("") || '<p class="muted">Nenhuma tarefa agendada neste dia.</p>'}
+    </div>
+  </section>`;
+}
+
+function moveCalendar(delta) {
+  const date = dateFrom(calendarMonth + "-01");
+  date.setMonth(date.getMonth() + delta);
+  const next = dayKey(date);
+  if (!/^\d{4}-/.test(next) || next.startsWith("0000")) return;
+  selectedDay = next;
+  calendarMonth = next.slice(0, 7);
+}
+
+function calendarAction(command, key, update) {
+  update();
+  render();
+  const selector = command === "calendar-day" ? '[data-action="calendar-day"][aria-pressed="true"]' :
+    `[data-action="${command}"][data-key="${key}"]`;
+  $(selector)?.focus({ preventScroll: true });
+}
+
 function areasView(today) {
   const choices = [["all", "Todas"], ["", "Sem área"], ...state.areas.map((area) => [area.id, area.title])];
   const filter = choices.map(([key, title]) => `<button data-action="filter" data-key="${key}" aria-pressed="${key === areaFilter}">${escape(title)}</button>`).join("");
@@ -194,10 +248,12 @@ function areasView(today) {
   const tasks = state.tasks.filter((task) => areaFilter === "all" || task.area === areaFilter).sort(sortTasks(today));
   const area = state.areas.find((item) => item.id === areaFilter);
   return `<div class="stack">${panel("Organizar por área", '<div class="chips">' + filter + "</div>" +
-    (suggestedButtons ? '<p class="meta">Áreas sugeridas</p><div class="chips">' + suggestedButtons + "</div>" : ""), action("+ Nova área", "area"))}
+    (suggestedButtons ? '<p class="meta">Áreas sugeridas</p><div class="chips">' + suggestedButtons + "</div>" : ""),
+      action("+ Nova área", "area") + (area ? action("Editar área", "area", area.id) : ""))}
+    ${calendarPanel(tasks, today)}
     ${panel(area?.title ?? (areaFilter === "" ? "Tarefas sem área" : "Todas as tarefas"),
       tasks.map((task) => taskRow(task, today)).join("") || '<p class="muted">Nenhuma tarefa aqui ainda.</p>',
-      area ? action("Editar área", "area", area.id) : "")}</div>`;
+      "")}</div>`;
 }
 
 function progressView() {
@@ -242,7 +298,7 @@ function select(label, name, options, selected) {
     `<option value="${escape(key)}"${String(key) === String(selected) ? " selected" : ""}>${escape(text)}</option>`).join("")}</select></label>`;
 }
 
-function editorOpen(kind, key) {
+function editorOpen(kind, key, scheduledDay = "") {
   const task = state.tasks.find((item) => item.id === key);
   const area = state.areas.find((item) => item.id === key);
   const goal = state.goals.find((item) => item.id === key);
@@ -259,7 +315,7 @@ function editorOpen(kind, key) {
       '<div class="form-grid">' + select("Prioridade", "priority", priorities.map((text, index) => [index, text]), task?.priority ?? 1) +
       select("Esforço", "xp", [[10, "Rápido · 10 XP"], [20, "Médio · 20 XP"], [30, "Longo · 30 XP"]], task?.xp ?? 10) +
       select("Repetição", "repeat", Object.entries(repeats), task?.repeat ?? "none") +
-      `<label><span id="task-date-label">Prazo</span><input type="date" name="due" aria-describedby="task-date-hint" min="0001-01-01" max="9999-12-31" value="${task?.due ?? ""}"><small id="task-date-hint"></small></label>` + "</div>",
+      `<label><span id="task-date-label">Prazo</span><input type="date" name="due" aria-describedby="task-date-hint" min="0001-01-01" max="9999-12-31" value="${task?.due ?? scheduledDay}"><small id="task-date-hint"></small></label>` + "</div>",
     area: title,
     goal: title + select("Contar conclusões de", "area", [["", "Todas as tarefas"], ...areaOptions], goal?.area ?? "") +
       `<label>Conclusões por semana<input type="number" name="target" min="1" max="99" required value="${goal?.target ?? 3}"></label>`,
@@ -393,6 +449,13 @@ document.addEventListener("click", (event) => {
   if (target) return showView(target);
   const handlers = {
     task: () => editorOpen("task", key),
+    schedule: () => editorOpen("task", "", selectedDay),
+    "calendar-day": () => calendarAction(command, key, () => { selectedDay = key; }),
+    "calendar-month": () => calendarAction(command, key, () => moveCalendar(Number(key))),
+    "calendar-today": () => calendarAction(command, key, () => {
+      selectedDay = dayKey();
+      calendarMonth = selectedDay.slice(0, 7);
+    }),
     area: () => editorOpen("area", key),
     goal: () => editorOpen("goal", key),
     mission: () => editorOpen("mission", ""),
