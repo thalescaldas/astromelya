@@ -246,3 +246,20 @@ progress::-moz-progress-bar{background:var(--fill)}
   main{padding-bottom:6rem}
   #notice{bottom:5rem}
 }
+
+.calendar{width:100%}
+.section-head{flex-wrap:wrap}
+.calendar-month{margin:0 0 .75rem}
+.calendar-month h3{text-transform:capitalize;text-align:center}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.28rem}
+.calendar-weekday{padding:.25rem 0;text-align:center;color:var(--muted);font-size:.78rem}
+.calendar-day{display:flex;align-items:flex-start;justify-content:space-between;gap:.15rem;min-height:54px;padding:.4rem;font-variant-numeric:tabular-nums}
+.calendar-day[aria-current=date]{border-color:var(--fill)}
+.calendar-day[aria-pressed=true]{background:var(--active);outline:2px solid var(--fill);outline-offset:-2px}
+.calendar-day small{font:.72rem var(--mono);align-self:flex-end;color:var(--text);background:var(--active);border-radius:.5rem;padding:.1rem .25rem}
+.calendar-agenda{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.calendar-agenda .section-head h3::first-letter{text-transform:uppercase}
+@media(max-width:500px){
+  .calendar-day{min-height:45px;padding:.3rem .1rem;flex-direction:column;align-items:center;font-size:.82rem}
+  .calendar-day small{align-self:center;padding:0 .15rem}
+}
