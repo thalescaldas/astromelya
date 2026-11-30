@@ -124,10 +124,16 @@ function meter(value, target, label) {
     <progress value="${Math.min(value, target)}" max="${target}" aria-label="${escape(label)}"></progress>`;
 }
 
+const totalXP = () => state.history.reduce((total, entry) => total + entry.xp, 0);
+
 function xpPanel() {
-  const xp = state.history.reduce((total, entry) => total + entry.xp, 0);
-  return panel("Seu nível", meter(xp % 100, 100, "Nível " + (Math.floor(xp / 100) + 1)) +
-    `<p class="meta">${xp} XP acumulados</p>`);
+  const xp = totalXP();
+  const level = Math.floor(xp / 100) + 1;
+  return `<section class="panel xp-panel" aria-label="Seu nível">
+    <div class="xp-heading"><p class="eyebrow">NÍVEL</p><strong>${String(level).padStart(2, "0")}</strong></div>
+    ${meter(xp % 100, 100, "XP até o próximo nível")}
+    <p class="meta">${xp} XP acumulados</p>
+  </section>`;
 }
 
 function taskRow(task, today) {
@@ -163,8 +169,14 @@ function todayView(today) {
   const pending = visible.some((task) => !completion(task, today));
   const renderedTasks = visible.map((task) => taskRow(task, today)).join("");
   return `<div class="dashboard"><div class="stack">
-    <section class="panel mission"><p class="eyebrow">MISSÃO PRINCIPAL</p>
-      <h2>${mission ? escape(mission.title) : "Qual é a prioridade de hoje?"}</h2>
+    <section class="panel mission">
+      <div class="orbit-art" aria-hidden="true">
+        <div class="orbit-track orbit-track-outer"><i></i></div>
+        <div class="orbit-track orbit-track-inner"><i></i></div>
+        <div class="orbit-core"></div>
+      </div>
+      <p class="eyebrow">MISSÃO PRINCIPAL</p>
+      <h2>${mission ? escape(mission.title) : "Qual é a missão de hoje?"}</h2>
       ${mission && completion(mission, today) ? '<p class="muted">Missão concluída</p>' : ""}
       ${pending || mission ? action(mission ? "Trocar missão" : "Escolher tarefa", "mission")
         : action(state.tasks.length ? "Criar tarefa" : "Criar primeira tarefa", "task", "", "primary")}
@@ -295,6 +307,7 @@ $("#form").addEventListener("submit", (event) => {
 
 function toggle(key) {
   const today = dayKey();
+  const before = totalXP();
   let message;
   const saved = change((next) => {
     const task = next.tasks.find((item) => item.id === key);
@@ -309,8 +322,16 @@ function toggle(key) {
       message = "+" + task.xp + " XP · Tarefa concluída";
     }
   });
-  if (saved && message) notify(message);
-  document.querySelector(`[data-action="toggle"][data-key="${key}"]`)?.focus();
+  if (!saved || !message) return;
+  const after = totalXP();
+  const levelUp = Math.floor(after / 100) > Math.floor(before / 100);
+  const button = document.querySelector(`[data-action="toggle"][data-key="${key}"]`);
+  button?.focus({ preventScroll: true });
+  if (after > before) {
+    button?.closest(".row")?.classList.add("just-completed");
+    $(".xp-panel")?.classList.add(levelUp ? "level-up" : "xp-gain");
+  }
+  notify(levelUp ? "Nível " + (Math.floor(after / 100) + 1) + " alcançado · +" + (after - before) + " XP" : message);
 }
 
 function remove(key) {
@@ -346,8 +367,11 @@ function exportBackup() {
 }
 
 function showView(name) {
+  if (view === name) return;
   view = name;
   render();
+  $("#content").animate?.([{ opacity: 0, translate: "0 7px" }, { opacity: 1, translate: "none" }],
+    { duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 240, easing: "ease-out" });
   $("#heading").focus();
 }
 
