@@ -258,8 +258,8 @@ function editorOpen(kind, key) {
     task: title + select("Área", "area", [["", "Sem área"], ...areaOptions], task?.area ?? (areaFilter === "all" ? "" : areaFilter)) +
       '<div class="form-grid">' + select("Prioridade", "priority", priorities.map((text, index) => [index, text]), task?.priority ?? 1) +
       select("Esforço", "xp", [[10, "Rápido · 10 XP"], [20, "Médio · 20 XP"], [30, "Longo · 30 XP"]], task?.xp ?? 10) +
-      `<label>Prazo ou início<input type="date" name="due" min="0001-01-01" max="9999-12-31" value="${task?.due ?? ""}"></label>` +
-      select("Repetição", "repeat", Object.entries(repeats), task?.repeat ?? "none") + "</div>",
+      select("Repetição", "repeat", Object.entries(repeats), task?.repeat ?? "none") +
+      `<label><span id="task-date-label">Prazo</span><input type="date" name="due" aria-describedby="task-date-hint" min="0001-01-01" max="9999-12-31" value="${task?.due ?? ""}"><small id="task-date-hint"></small></label>` + "</div>",
     area: title,
     goal: title + select("Contar conclusões de", "area", [["", "Todas as tarefas"], ...areaOptions], goal?.area ?? "") +
       `<label>Conclusões por semana<input type="number" name="target" min="1" max="99" required value="${goal?.target ?? 3}"></label>`,
@@ -269,8 +269,19 @@ function editorOpen(kind, key) {
   };
   $("#fields").innerHTML = formFields[kind] + (saved ? action("Excluir " + names[kind], "remove", key) : "");
   $("#editor-notice").textContent = "";
+  if (kind === "task") updateTaskDateLabel();
   editor.showModal();
 }
+
+function updateTaskDateLabel() {
+  const recurring = $("#form [name=repeat]").value !== "none";
+  $("#task-date-label").textContent = recurring ? "Data de início" : "Prazo";
+  $("#task-date-hint").textContent = recurring ? "Se ficar em branco, começa hoje." : "Opcional";
+}
+
+$("#form").addEventListener("change", (event) => {
+  if (event.target.name === "repeat") updateTaskDateLabel();
+});
 
 $("#form").addEventListener("submit", (event) => {
   event.preventDefault();
