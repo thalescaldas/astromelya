@@ -15,7 +15,7 @@
 <header><div class="bar"><span class="brand">Orbit <small>ASTROMELYA · PROTÓTIPO</small></span><div class="line"><button data-do="theme" aria-label="Modo escuro" aria-pressed="false">◐</button><button data-do="reset">Reiniciar exemplo</button></div></div></header>
 <main>
 <div class="line between"><div><p id="period" class="mono"></p><h1 id="title"></h1></div><button class="primary" data-do="new">+ Nova tarefa</button></div>
-<nav class="scales" aria-label="Visualizações"><button data-do="week">Semana</button><button data-do="today">Hoje</button><button data-do="review">Revisão de domingo</button></nav>
+<nav class="scales" aria-label="Visualizações"><button data-do="today">Hoje</button><button data-do="week">Semana</button><button data-do="review">Revisão de domingo</button></nav>
 <div id="flash" class="line" role="status"></div>
 <div id="content"></div>
 </main>
@@ -41,7 +41,7 @@ const initial=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const btn=(label,command,key="",classes="")=>'<button type="button" class="'+classes+'" data-do="'+command+'" data-key="'+esc(key)+'">'+esc(label)+'</button>';
 let tasks,view,selected,next,undo,notice,sequence,activeTask,destination;
-function reset(){tasks=initial.map(t=>({...t}));view="week";selected=today;next=false;undo=null;notice="";sequence=0}
+function reset(){tasks=initial.map(t=>({...t}));view="day";selected=today;next=false;undo=null;notice="";sequence=0}
 reset();
 const planned=d=>tasks.filter(t=>t.day===d&&!t.closed).sort((a,b)=>(a.time||"~").localeCompare(b.time||"~"));
 const deadlines=d=>tasks.filter(t=>t.due===d&&t.day!==d&&!t.done&&!t.closed);
@@ -76,7 +76,8 @@ document.addEventListener("click",event=>{
  if(command==="dismiss"){dialog.close();return}
  if(command==="move"){activeTask=task;destination=(view==="review"||next?nextDays:days).find(d=>d>=(task.day||today)&&d!==task.day)||"";replan();dialog.showModal();return}
  if(command==="pick"){destination=key;replan();dialog.querySelector('[aria-pressed="true"]')?.focus();return}
- if(command==="new"){dialog.innerHTML='<form id="capture"><div class="line between"><h2 id="dialog-title">Nova tarefa</h2>'+btn("Fechar","dismiss")+'</div><label>Nome<input name="name" maxlength="120" required autofocus></label><label>Dia planejado<input name="day" type="date"></label><label>Prazo<input name="due" type="date"></label><button class="primary">Salvar</button></form>';dialog.showModal();return}
+ if(command==="new"){dialog.innerHTML='<form id="capture"><div class="line between"><h2 id="dialog-title">Nova tarefa</h2>'+btn("Fechar","dismiss")+'</div><label>Nome<input name="name" maxlength="120" required autofocus></label><label>Dia planejado<input name="day" type="date"></label>'+(view==="day"?btn(selected===today?"Planejar para hoje":"Planejar para "+fmt(selected),"capture-day"):"")+'<label>Prazo<input name="due" type="date"></label><button class="primary">Salvar</button></form>';dialog.showModal();return}
+ if(command==="capture-day"){dialog.querySelector("[name=day]").value=selected;return}
  if(command==="confirm-move"){move(activeTask,destination);dialog.close()}
  if(command==="undated")move(task,"");
  if(command==="close-task"){undo=()=>{task.closed=false};task.closed=true;notice="Tarefa retirada do plano."}
