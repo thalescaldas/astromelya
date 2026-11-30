@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Orbit · Protótipo de planejamento</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Manrope:wght@400;600;700;800&display=swap');
+:root{color-scheme:light;--bg:#edf4f0;--paper:#fbfdfb;--ink:#173a33;--line:#c6dad1;--muted:#47655c;--fill:#cce7db;--accent:#225d4f;font:16px Manrope,system-ui,sans-serif}
+:root[data-dark]{color-scheme:dark;--bg:#101c1a;--paper:#172825;--ink:#ecfaf3;--line:#36524a;--muted:#b4cfc5;--fill:#27483e;--accent:#a7dcc7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}header{border-bottom:1px solid var(--line)}.bar,main{max-width:1320px;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}.bar,.line,.actions,.scales{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.between,.bar{justify-content:space-between}.brand{font-size:1.35rem;font-weight:800;letter-spacing:-.06em}.mono,small{font: .78rem "IBM Plex Mono",monospace;color:var(--muted)}.brand small{margin-left:.6rem}.actions{margin-top:.7rem}main{padding-top:2.4rem;padding-bottom:3rem}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.5rem,7vw,5.8rem);line-height:1;letter-spacing:-.085em}h2{font-size:1.3rem}h3{font-size:1rem}p{line-height:1.5}button,input,select{font:inherit;color:inherit}button,input,select{background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;min-height:40px}button{cursor:pointer}button:hover,[aria-pressed=true]{background:var(--fill)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:var(--accent);color:var(--paper);font-weight:800}.primary:hover{background:var(--accent);filter:brightness(.93)}.quiet{background:transparent}.scales{margin:1.4rem 0 1rem}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--line);margin-bottom:1.4rem}.day{min-height:188px;padding:.45rem;border-right:1px solid var(--line)}.day:last-child{border:0}.day>button{width:100%;text-align:left}.day>button[aria-current=date]{background:var(--fill)}.entry,.card{background:var(--paper);border:1px solid var(--line);border-radius:.65rem;padding:.8rem;overflow-wrap:anywhere}.entry{margin:.4rem 0;font-size:.86rem}.deadline{border-left:3px solid var(--accent)}.selected-agenda,.day-view,.review{display:grid;gap:.75rem}.inbox{border-top:2px solid var(--accent);margin-top:1.5rem;padding-top:1rem}.details{margin:.35rem 0}.done h3{text-decoration:line-through}.muted{color:var(--muted)}dialog{max-width:min(94vw,520px);width:100%;max-height:90dvh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:1.2rem}dialog::backdrop{background:#102b25aa}.options{display:grid;gap:.55rem;margin:1rem 0}.options button{text-align:left}.options small{display:block;margin-top:.25rem}.impact{background:var(--fill);padding:.7rem;border-radius:.5rem}label{display:grid;gap:.3rem;margin:.65rem 0}#flash{margin:1rem 0}#flash:empty{display:none}.selected-agenda{display:none}
+@media(max-width:760px){.day{min-height:auto;padding:.15rem}.day>button{padding:.35rem .1rem;text-align:center;font-size:.78rem}.week .entry{display:none}.selected-agenda{display:grid}main{padding-top:1.3rem}.brand small{display:none}}
+@media(prefers-reduced-motion:no-preference){#screen{animation:enter .23s ease-out}@keyframes enter{from{opacity:0;transform:translateY(5px)}}}
+</style>
+<header><div class="bar"><span class="brand">Orbit <small>ASTROMELYA · PROTÓTIPO</small></span><div class="line"><button data-do="theme" aria-label="Modo escuro" aria-pressed="false">◐</button><button data-do="reset">Reiniciar exemplo</button></div></div></header>
+<main>
+<div class="line between"><div><p id="period" class="mono"></p><h1 id="title"></h1></div><button class="primary" data-do="new">+ Nova tarefa</button></div>
+<nav class="scales" aria-label="Visualizações"><button data-do="week">Semana</button><button data-do="today">Hoje</button><button data-do="review">Revisão de domingo</button></nav>
+<div id="flash" class="line" role="status"></div>
+<div id="content"></div>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const days=["2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06"];
+const today=days[2];
+const nextDays=["2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13"];
+const dates=new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"short"});
+const fmt=d=>dates.format(new Date(d+"T12:00:00"));
+const weekdays=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const initial=[
+ {id:"ref",name:"Separar referências",day:days[0],done:true},
+ {id:"outline",name:"Montar estrutura",day:days[1],done:true},
+ {id:"meeting",name:"Reunião",day:today,time:"15h"},
+ {id:"delivery",name:"Preparar a entrega do trabalho",day:today,due:days[4],minutes:60},
+ {id:"budget",name:"Revisar orçamento",day:days[3],minutes:30},
+ {id:"payment",name:"Conferir pagamentos",day:days[3]},
+ {id:"quote",name:"Pedir orçamento",day:""},
+ {id:"appointment",name:"Agendar consulta",day:""},
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const btn=(label,command,key="",classes="")=>'<button type="button" class="'+classes+'" data-do="'+command+'" data-key="'+esc(key)+'">'+esc(label)+'</button>';
+let tasks,view,selected,next,undo,notice,sequence,activeTask,destination;
+function reset(){tasks=initial.map(t=>({...t}));view="week";selected=today;next=false;undo=null;notice="";sequence=0}
+reset();
+const planned=d=>tasks.filter(t=>t.day===d&&!t.closed).sort((a,b)=>(a.time||"~").localeCompare(b.time||"~"));
+const deadlines=d=>tasks.filter(t=>t.due===d&&t.day!==d&&!t.done&&!t.closed);
+const details=t=>[t.time,t.minutes?t.minutes+" min":"",t.due?"Vence "+fmt(t.due):""].filter(Boolean).join(" · ");
+function taskCard(t){const done=t.done?" done":"";return '<article class="card'+done+'"><h3>'+esc(t.name)+'</h3><p class="mono details">'+esc(details(t))+'</p><div class="actions">'+btn(t.done?"Desfazer conclusão":"Concluir","complete",t.id)+(t.done?"":btn("Replanejar","move",t.id))+'</div></article>'}
+function inbox(){return '<section class="inbox"><h2>Sem data</h2><div class="actions">'+(planned("").filter(t=>!t.done).map(t=>btn(t.name,"move",t.id)).join("")||'<p class="muted">Nenhuma tarefa sem data.</p>')+'</div></section>'}
+function agenda(day){return (planned(day).map(taskCard).join("")||'<p class="muted">Nenhuma tarefa planejada.</p>')+deadlines(day).map(t=>'<article class="card deadline"><small>Prazo</small><h3>'+esc(t.name)+'</h3>'+btn("Ver planejamento","move",t.id)+'</article>').join("")}
+function week(){const range=next?nextDays:days;return '<div class="line between">'+btn("Semana anterior","previous") + btn("Próxima semana","next")+'</div><div class="week">'+range.map((d,i)=>'<section class="day"><button type="button" data-do="day" data-key="'+d+'" aria-pressed="'+(d===selected)+'" '+(d===today?'aria-current="date"':'')+'>'+weekdays[i]+' '+Number(d.slice(-2))+'</button>'+[...planned(d),...deadlines(d)].map(t=>'<div class="entry '+(t.day!==d?"deadline":"")+'"><small>'+(t.day!==d?"Prazo":t.done?"Concluída":esc(details(t)))+'</small><div>'+esc(t.name)+'</div></div>').join("")+'</section>').join("")+'</div><section class="day-view"><h2>'+fmt(selected)+'</h2>'+agenda(selected)+'</section>'+inbox()}
+function review(){const done=tasks.filter(t=>t.done&&days.includes(t.day));const pending=tasks.filter(t=>!t.done&&!t.closed&&days.includes(t.day));return '<div class="review"><h2>O que aconteceu</h2><p>'+done.length+' concluídas · '+tasks.reduce((total,t)=>total+(t.moves||0),0)+' mudanças de data</p><h2>O que ficou pendente</h2>'+(pending.map(t=>'<article class="card"><h3>'+esc(t.name)+'</h3><p class="mono">'+esc(fmt(t.day)+(t.due?" · Vence "+fmt(t.due):""))+'</p><div class="actions">'+btn("Escolher um dia","move",t.id)+btn("Deixar sem data","undated",t.id)+btn("Retirar do plano","close-task",t.id)+'</div></article>').join("")||'<p class="muted">Nenhuma pendência nesta semana.</p>')+'<div class="actions">'+btn("Planejar a próxima semana","next","","primary")+'</div></div>'}
+function render(){
+ $("#title").textContent={week:"Semana",day:selected===today?"Hoje":"Dia",review:"Revisão de domingo"}[view];
+ $("#period").textContent=view==="day"?fmt(selected):view==="review"?"6 DE DEZEMBRO":next?"7 – 13 DEZEMBRO":"30 NOVEMBRO – 6 DEZEMBRO";
+ $("#content").innerHTML='<div id="screen">'+(view==="week"?week():view==="day"?'<div class="day-view"><h2>Planejado e prazos</h2>'+agenda(selected)+'</div>':review())+'</div>';
+ $("#flash").innerHTML=esc(notice)+(undo?btn("Desfazer","undo"):"");
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.do===(view==="day"?"today":view))));
+}
+function move(task,day){const previous={day:task.day,moves:task.moves,closed:task.closed};undo=()=>Object.assign(task,previous);task.moves=(task.moves||0)+Number(task.day!==day);task.day=day;notice=day?"Movida para "+fmt(day)+(task.due?" · prazo em "+fmt(task.due):""):"Tarefa movida para Sem data."}
+function replan(){
+ const t=activeTask, range=view==="review"||next?nextDays:days;
+ const choices=[...range.filter(d=>d!==t.day),""];
+ const others=destination?planned(destination).filter(x=>x!==t&&!x.done):[];
+ const all=[...others,t];
+ const minutes=all.reduce((sum,x)=>sum+(x.minutes||0),0);
+ const unknown=all.filter(x=>!x.minutes).length;
+ const impact=destination?all.length+" tarefas após a mudança · "+minutes+" min estimados"+(unknown?" · "+unknown+" sem duração":"")+(t.due&&destination>t.due?" · Este dia é posterior ao prazo.":""):"A tarefa ficará em Sem data.";
+ $("#dialog").innerHTML='<div class="line between"><h2 id="dialog-title">Replanejar</h2>'+btn("Fechar","dismiss")+'</div><p>'+esc(t.name)+'</p><p class="mono">'+esc((t.day?"Planejada para "+fmt(t.day):"Sem data")+(t.due?" · Prazo "+fmt(t.due):""))+'</p><div class="options">'+choices.map(d=>'<button type="button" data-do="pick" data-key="'+d+'" aria-pressed="'+(d===destination)+'">'+(d?fmt(d):"Sem data")+'<small>'+esc(d?(planned(d).filter(x=>x!==t&&!x.done).map(x=>x.name+(x.minutes?" · "+x.minutes+" min":"")).join(", ")||"Sem outras tarefas"):"")+'</small></button>').join("")+'</div><p class="impact">'+esc(impact)+'</p><div class="actions">'+btn(destination?"Mover para "+fmt(destination):"Deixar sem data","confirm-move","","primary")+'</div>';
+}
+document.addEventListener("click",event=>{
+ const b=event.target.closest("[data-do]");if(!b)return;
+ const {do:command,key}=b.dataset, dialog=$("#dialog"), task=tasks.find(t=>t.id===key);
+ if(command==="theme"){const dark=document.documentElement.toggleAttribute("data-dark");b.setAttribute("aria-pressed",String(dark));return}
+ if(command==="dismiss"){dialog.close();return}
+ if(command==="move"){activeTask=task;destination=(view==="review"||next?nextDays:days).find(d=>d>=(task.day||today)&&d!==task.day)||"";replan();dialog.showModal();return}
+ if(command==="pick"){destination=key;replan();dialog.querySelector('[aria-pressed="true"]')?.focus();return}
+ if(command==="new"){dialog.innerHTML='<form id="capture"><div class="line between"><h2 id="dialog-title">Nova tarefa</h2>'+btn("Fechar","dismiss")+'</div><label>Nome<input name="name" maxlength="120" required autofocus></label><label>Dia planejado<input name="day" type="date"></label><label>Prazo<input name="due" type="date"></label><button class="primary">Salvar</button></form>';dialog.showModal();return}
+ if(command==="confirm-move"){move(activeTask,destination);dialog.close()}
+ if(command==="undated")move(task,"");
+ if(command==="close-task"){undo=()=>{task.closed=false};task.closed=true;notice="Tarefa retirada do plano."}
+ if(command==="complete"){task.done=!task.done}
+ if(command==="undo"){undo?.();undo=null;notice="Alteração desfeita."}
+ if(command==="reset")reset();
+ if(command==="review")view="review";
+ if(command==="week")view="week";
+ if(command==="today"){selected=today;next=false;view="day"}
+ if(command==="day"){selected=key;if(matchMedia("(min-width:761px)").matches)view="day"}
+ if(command==="previous"||command==="next"){next=command==="next";selected=next?nextDays[0]:today;view="week"}
+ render();
+});
+document.addEventListener("submit",event=>{if(event.target.id!=="capture")return;event.preventDefault();const f=new FormData(event.target),name=f.get("name").trim();if(!name)return;tasks.push({id:"task-"+(++sequence),name,day:f.get("day"),due:f.get("due")});$("#dialog").close();notice="Tarefa criada.";render()});
+render();
+</script>
+</html>
