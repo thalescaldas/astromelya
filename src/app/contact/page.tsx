@@ -6,7 +6,7 @@ import { routes } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Every connection begins with a signal.",
+  description: "Let's connect. For projects, collaborations and inquiries.",
   alternates: { canonical: routes.contact },
 };
 
@@ -21,13 +21,13 @@ export default function ContactPage() {
       <main className={styles.stage}>
         <SignalCanvas />
         <section className={styles.content} aria-labelledby="contact-title">
-          <p className={styles.label}>Establish connection</p>
+          <p className={styles.label}>Contact</p>
           <h1 id="contact-title" className={styles.title}>
-            Every connection begins with a signal.
+            {"Let's connect."}
           </h1>
-          <p className={styles.subtitle}>Beyond distance. Beyond boundaries.</p>
+          <p className={styles.subtitle}>For projects, collaborations and inquiries.</p>
           <a className={styles.cta} href={`mailto:${EMAIL}`}>
-            Send a signal
+            Get in touch
             <span aria-hidden="true">↗</span>
           </a>
         </section>
