@@ -1,5 +1,7 @@
 # The Unbound Hybrid — Beyond Form (anatomia oficial: conceito B, Ethereal Continuum)
 
+> **Suspenso na v1.0** — o About usa a imagem translúcida oficial (`public/about/ethereal-continuum.webp`). Laboratórios, scripts e backups preservados.
+
 Referências: `public/lab/unbound/reference/ethereal-continuum-concepts.webp` (prancha A/B/C),
 `ethereal-continuum-views.webp` (frente/lado/costas/¾ do conceito B) e `beyond-form.png` (recorte
 frontal usado na vista `compare`). Geometria anterior (anatomia espacial) preservada no branch

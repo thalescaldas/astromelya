@@ -21,3 +21,17 @@ if(!force&&${bloom.oncePerSession ? "true" : "false"}&&sessionStorage.getItem(${
 d.setAttribute("data-bloom","play");
 }catch(e){}})();`;
 }
+
+/**
+ * Mesma decisão do script de boot, para quando a Home é aberta por navegação no
+ * cliente (menu, The Passage): o script do <head> só roda em carregamentos
+ * completos. Chamado antes da pintura (useLayoutEffect).
+ */
+export function shouldPlayBloom(oncePerSession: boolean): boolean {
+  try {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+    return !(oncePerSession && sessionStorage.getItem(BLOOM_STORAGE_KEY));
+  } catch {
+    return false;
+  }
+}

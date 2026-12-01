@@ -1,21 +1,21 @@
 import Link from "next/link";
 import { ABOUT_CHAPTERS, ABOUT_COPY } from "@/config/about";
 import { routes } from "@/config/site";
+import { AboutSculpture } from "./AboutSculpture";
 import { HtzSignature } from "./HtzSignature";
 import styles from "./About.module.css";
 
 /**
- * About — etapa A: layout estático, manifesto e estrutura responsiva.
+ * About — manifesto em cinco capítulos.
  *
- * A escultura orgânica (etapas C–E) ocupará `[data-sculpture-stage]`, uma camada
- * fixa atrás dos capítulos — uma única entidade contínua durante toda a rolagem.
- * Cada capítulo expõe `data-state` para orientar a metamorfose futura.
+ * A escultura (The Unbound · Ethereal Continuum) é uma camada fixa atrás dos
+ * capítulos — uma única entidade contínua durante toda a rolagem. Cada capítulo
+ * expõe `data-state`, que define a pose da escultura (ver `ABOUT_SCULPTURE`).
  */
 export function AboutPage() {
   return (
     <>
-      {/* Espaço reservado discreto para a escultura (sem modelo provisório). */}
-      <div className={styles.sculpture} aria-hidden="true" data-sculpture-stage />
+      <AboutSculpture />
       <div className={styles.headerFade} aria-hidden="true" />
 
       <article className={styles.manifest}>

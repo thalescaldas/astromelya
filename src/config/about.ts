@@ -57,3 +57,18 @@ export const ABOUT_COPY = {
   signatureAlt: "HTZ",
   explore: "Explore the universe",
 } as const;
+
+/**
+ * Escultura do About — The Unbound, Ethereal Continuum (imagem translúcida oficial).
+ * Pose por capítulo: [opacidade, escala, iluminação]. A rolagem interpola entre elas.
+ */
+export const ABOUT_SCULPTURE = {
+  image: { src: "/about/ethereal-continuum.webp", width: 510, height: 802 },
+  poses: {
+    origin: [0.62, 0.94, 0.78],
+    essence: [0.8, 0.98, 0.92],
+    "beyond-form": [1, 1.03, 1.12],
+    metamorphosis: [0.84, 1, 0.96],
+    unknown: [0.36, 0.92, 0.62],
+  } satisfies Record<SculptureState, readonly [number, number, number]>,
+} as const;
