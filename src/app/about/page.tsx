@@ -5,7 +5,7 @@ import { routes } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Astromelya is an independent creative universe.",
+  description: "We create experiences. Astromelya is an independent creative universe.",
   alternates: { canonical: routes.about },
 };
 

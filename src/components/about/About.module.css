@@ -1,207 +1,53 @@
 /*
- * About — Creative Universe
- * Sistema visual: Void #000 · Shadow #151515 · Mist #808080 · Silver #D9D9D9 · Light #FFF
- * Títulos Manrope 300 (36–52 px mobile, 72–112 px desktop) · textos Manrope 400 (16–20 px)
- * Numeração IBM Plex Mono · margens 24 px (mobile) / 8vw (desktop)
+ * About — tela única (v1.0)
+ * Sistema visual: Void #000 · Mist #808080 · Silver #D9D9D9 · Light #FFF
+ * Título Manrope 300 · texto Manrope 400 · rótulos IBM Plex Mono
  */
-.manifest {
+.about {
   --about-margin: 24px;
-  position: relative;
-  z-index: 1;
-  background: transparent;
-}
-
-@media (min-width: 768px) {
-  .manifest {
-    --about-margin: 8vw;
-  }
-}
-
-/* ── Escultura: camada fixa contínua (The Unbound · Ethereal Continuum) ─ */
-.sculpture {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.5rem, 4vh, 3rem);
+  min-height: 100svh;
+  padding: clamp(6rem, 14vh, 8rem) var(--about-margin) clamp(3rem, 8vh, 5rem);
   background: #000;
-  /* Celular: atenuada atrás do texto para preservar a leitura. */
-  --sculpture-presence: 0.5;
-}
-
-/* Pose definida pela rolagem (AboutSculpture): opacidade, escala, iluminação. */
-.sculptureFrame {
-  height: min(70svh, 118vw);
-  aspect-ratio: 510 / 802;
-  max-width: 100%;
-  margin-top: -8svh;
-  opacity: calc(var(--sculpture-opacity, 0.62) * var(--sculpture-presence));
-  transform: scale(var(--sculpture-scale, 0.94));
-  filter: brightness(var(--sculpture-light, 0.78));
-  will-change: opacity, transform, filter;
 }
 
 @media (min-width: 900px) {
-  .sculpture {
-    justify-content: flex-end;
-    padding-right: 9vw;
-    --sculpture-presence: 1;
-  }
-
-  .sculptureFrame {
-    height: min(86vh, 62vw);
-    margin-top: 4vh;
+  .about {
+    --about-margin: 8vw;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 4vw;
+    padding-block: clamp(6rem, 12vh, 8rem) clamp(3rem, 8vh, 5rem);
   }
 }
 
-/* Revelação gradual na entrada: opacidade, escala e luz. */
-.sculptureEnter {
-  width: 100%;
-  height: 100%;
-  animation: sculpture-enter 2.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s both;
-}
-
-/* Respiração: expansão e luz quase imperceptíveis. */
-.sculptureBreath {
-  width: 100%;
-  height: 100%;
-  animation: sculpture-breath 9s ease-in-out infinite alternate;
-}
-
-.sculptureImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  user-select: none;
-}
-
-@keyframes sculpture-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-    filter: brightness(0.35);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes sculpture-breath {
-  from {
-    transform: scale(1);
-    filter: brightness(0.96);
-  }
-  to {
-    transform: scale(1.018);
-    filter: brightness(1.04);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sculptureBreath {
-    animation: none;
-  }
-}
-
-/* Preserva a leitura sob o cabeçalho fixo durante a rolagem. */
-.headerFade {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 5;
-  height: clamp(5.5rem, 12vh, 8rem);
-  pointer-events: none;
-  background: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0) 100%);
-}
-
-/* ── Capítulos ─────────────────────────────────────────────────────────── */
-.chapter {
-  position: relative;
-  display: flex;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(7rem, 16vh, 10rem) var(--about-margin) clamp(4rem, 12vh, 8rem);
-}
-
+/* ── Texto ─────────────────────────────────────────────────────────────── */
 .copy {
-  max-width: min(100%, 15.5em);
-  font-size: clamp(2.25rem, 1.1rem + 5.3vw, 7rem); /* referência em em para a largura da coluna */
-}
-
-.copy > * {
-  font-size: 1rem;
-}
-
-.copy > .title {
-  font-size: clamp(2.25rem, 1.1rem + 5.3vw, 7rem);
-}
-
-/* Composição assimétrica: posição e recuo variam por capítulo. */
-.chapter1 {
-  align-items: flex-end;
-  min-height: 100svh;
-}
-
-.chapter2 {
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.chapter3 {
-  align-items: flex-start;
-  padding-top: clamp(9rem, 26vh, 16rem);
-}
-
-.chapter4 {
-  align-items: flex-end;
-}
-
-.chapter5 {
-  align-items: center;
-  min-height: 90svh;
+  order: 2;
+  max-width: 36rem;
+  animation: about-fade 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s both;
 }
 
 @media (min-width: 900px) {
-  .chapter2 .copy {
-    margin-left: 6vw;
-  }
-
-  .chapter4 .copy {
-    margin-left: 12vw;
-  }
-
-  .chapter5 .copy {
-    margin-left: 3vw;
+  .copy {
+    order: 1;
   }
 }
 
-/* ── Tipografia ────────────────────────────────────────────────────────── */
-.number {
-  display: flex;
-  gap: 0.6em;
-  margin-bottom: clamp(1.25rem, 3vh, 2rem);
+.eyebrow {
+  margin-bottom: clamp(1rem, 3vh, 1.75rem);
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-gray-200);
-}
-
-.label {
-  font-weight: 400;
   color: var(--color-gray-500);
 }
 
 .title {
   font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 6rem);
   font-weight: 300;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -209,52 +55,25 @@
   text-wrap: balance;
 }
 
-.line {
-  display: block;
-}
-
 .body {
   max-width: 34ch;
-  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
+  margin-top: clamp(1.25rem, 3vh, 2rem);
   font-family: var(--font-sans);
   font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
-  font-weight: 400;
   line-height: 1.6;
   color: var(--color-gray-200);
 }
 
 .body + .body {
-  margin-top: 0.4em;
+  margin-top: 0.3em;
 }
 
-/* ── Indicador de rolagem ──────────────────────────────────────────────── */
-.scrollHint {
-  position: absolute;
-  right: var(--about-margin);
-  bottom: clamp(2rem, 6vh, 3.5rem);
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-gray-500);
-}
-
-.hintLine {
-  display: block;
-  width: clamp(1.5rem, 4vw, 3rem);
-  height: 1px;
-  background: var(--color-gray-500);
-}
-
-/* ── Assinatura (etapa B) ──────────────────────────────────────────────── */
+/* ── Assinatura HTZ ────────────────────────────────────────────────────── */
 .signature {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  margin-top: clamp(2rem, 6vh, 3.5rem);
 }
 
 .signatureLabel {
@@ -265,7 +84,6 @@
   color: var(--color-gray-500);
 }
 
-/* Assinatura HTZ: 110 px no celular, 140 px no desktop (proporção do original). */
 .signatureMark {
   display: block;
   width: 110px;
@@ -280,16 +98,15 @@
   }
 }
 
-/* ── Encerramento ──────────────────────────────────────────────────────── */
+/* ── Link ──────────────────────────────────────────────────────────────── */
 .explore {
   display: inline-flex;
   align-items: baseline;
   gap: 0.45em;
-  margin-top: clamp(2rem, 6vh, 3.5rem);
+  margin-top: clamp(1.75rem, 5vh, 3rem);
   padding: 0.5rem 0;
   font-family: var(--font-sans);
   font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
-  font-weight: 400;
   color: var(--color-gray-200);
   border-bottom: 1px solid var(--color-gray-500);
   transition:
@@ -304,4 +121,72 @@
 
 .arrow {
   font-size: 0.9em;
+}
+
+/* ── Escultura ─────────────────────────────────────────────────────────── */
+.sculpture {
+  order: 1;
+  display: flex;
+  justify-content: center;
+  animation: about-reveal 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@media (min-width: 900px) {
+  .sculpture {
+    order: 2;
+  }
+}
+
+.sculptureImage {
+  display: block;
+  width: auto;
+  height: min(46svh, 110vw);
+  max-width: 100%;
+  object-fit: contain;
+  animation: about-breath 9s ease-in-out 2.4s infinite alternate;
+}
+
+@media (min-width: 900px) {
+  .sculptureImage {
+    height: min(78vh, 52vw);
+  }
+}
+
+@keyframes about-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes about-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: brightness(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes about-breath {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sculptureImage {
+    animation: none;
+  }
 }
