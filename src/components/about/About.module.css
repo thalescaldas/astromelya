@@ -68,34 +68,15 @@
   margin-top: 0.3em;
 }
 
-/* ── Assinatura HTZ ────────────────────────────────────────────────────── */
+/* ── Assinatura em texto ──────────────────────────────────────────────── */
 .signature {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
   margin-top: clamp(2rem, 6vh, 3.5rem);
-}
-
-.signatureLabel {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
   color: var(--color-gray-500);
-}
-
-.signatureMark {
-  display: block;
-  width: 110px;
-  height: auto;
-  color: var(--color-white);
-  overflow: visible;
-}
-
-@media (min-width: 900px) {
-  .signatureMark {
-    width: 140px;
-  }
 }
 
 /* ── Link ──────────────────────────────────────────────────────────────── */
@@ -123,8 +104,8 @@
   font-size: 0.9em;
 }
 
-/* ── Escultura ─────────────────────────────────────────────────────────── */
-.sculpture {
+/* ── Astromélia ────────────────────────────────────────────────────────── */
+.flower {
   order: 1;
   display: flex;
   justify-content: center;
@@ -132,12 +113,12 @@
 }
 
 @media (min-width: 900px) {
-  .sculpture {
+  .flower {
     order: 2;
   }
 }
 
-.sculptureImage {
+.flowerImage {
   display: block;
   width: auto;
   height: min(46svh, 110vw);
@@ -147,7 +128,7 @@
 }
 
 @media (min-width: 900px) {
-  .sculptureImage {
+  .flowerImage {
     height: min(78vh, 52vw);
   }
 }
@@ -186,7 +167,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sculptureImage {
+  .flowerImage {
     animation: none;
   }
 }

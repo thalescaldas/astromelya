@@ -5,15 +5,18 @@ export const ABOUT_COPY = {
   eyebrow: "About",
   title: "We create experiences.",
   body: ["Astromelya is an independent creative universe.", "Art. Design. Technology. Sound."],
-  signatureLabel: "Created by",
-  /** Nome acessível da assinatura (lido após "Created by"). */
-  signatureAlt: "HTZ",
+  /** Assinatura em texto (substitui a assinatura HTZ, arquivada em HtzSignature.tsx). */
+  signature: "thalesyas",
   explore: "Explore the universe",
 } as const;
 
-/** The Unbound — Ethereal Continuum (imagem translúcida oficial). */
-export const ABOUT_SCULPTURE = {
-  src: "/about/ethereal-continuum.webp",
-  width: 510,
-  height: 802,
+/**
+ * Imagem do About — astromélia monocromática em fundo preto (proporção original 2:3).
+ * A escultura Ethereal Continuum anterior permanece arquivada em
+ * `public/about/ethereal-continuum.webp`.
+ */
+export const ABOUT_FLOWER = {
+  src: "/about/astromelia.webp",
+  width: 1024,
+  height: 1536,
 } as const;

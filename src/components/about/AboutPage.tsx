@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ABOUT_COPY, ABOUT_SCULPTURE } from "@/config/about";
+import { ABOUT_COPY, ABOUT_FLOWER } from "@/config/about";
 import { routes } from "@/config/site";
-import { HtzSignature } from "./HtzSignature";
 import styles from "./About.module.css";
 
 /**
- * About — uma única tela: manifesto curto, assinatura HTZ e a escultura
- * The Unbound (Ethereal Continuum) em fundo preto absoluto.
+ * About — uma única tela: manifesto curto, assinatura em texto e a astromélia
+ * monocromática em fundo preto absoluto.
  */
 export function AboutPage() {
   return (
@@ -23,10 +22,7 @@ export function AboutPage() {
           </p>
         ))}
 
-        <div className={styles.signature}>
-          <p className={styles.signatureLabel}>{ABOUT_COPY.signatureLabel}</p>
-          <HtzSignature className={styles.signatureMark} label={ABOUT_COPY.signatureAlt} />
-        </div>
+        <p className={styles.signature}>{ABOUT_COPY.signature}</p>
 
         <Link href={routes.projects} className={styles.explore}>
           {ABOUT_COPY.explore}
@@ -36,15 +32,15 @@ export function AboutPage() {
         </Link>
       </div>
 
-      <div className={styles.sculpture} aria-hidden="true">
+      <div className={styles.flower} aria-hidden="true">
         <Image
-          src={ABOUT_SCULPTURE.src}
+          src={ABOUT_FLOWER.src}
           alt=""
-          width={ABOUT_SCULPTURE.width}
-          height={ABOUT_SCULPTURE.height}
+          width={ABOUT_FLOWER.width}
+          height={ABOUT_FLOWER.height}
           preload
           unoptimized
-          className={styles.sculptureImage}
+          className={styles.flowerImage}
         />
       </div>
     </section>
